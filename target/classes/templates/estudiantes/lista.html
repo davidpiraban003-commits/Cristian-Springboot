@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<!--
+    Esta es la VISTA en el patrón MVC
+    Usamos Thymeleaf como motor de plantillas
+    Thymeleaf nos permite mezclar HTML normal con datos de Java
+
+    Los atributos th:* son de Thymeleaf, el navegador los ignora
+    pero cuando Spring procesa la página, los reemplaza con datos reales
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- th:text reemplaza el texto del elemento con el valor de la variable -->
+    <title th:text="${titulo}">Lista de Estudiantes</title>
+    <!-- CSS básico inline para no depender de archivos externos -->
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+        .contenedor {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-nuevo  { background: #27ae60; color: white; margin-bottom: 20px; }
+        .btn-editar { background: #2980b9; color: white; font-size: 13px; padding: 6px 14px; }
+        .btn-borrar { background: #e74c3c; color: white; font-size: 13px; padding: 6px 14px; }
+        .btn-ver    { background: #8e44ad; color: white; font-size: 13px; padding: 6px 14px; }
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            border-collapse: collapse;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #eee; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8f9fa; }
+        .sin-datos { text-align: center; color: #999; padding: 30px; }
+        .acciones { display: flex; gap: 6px; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+
+    <!-- th:text="${titulo}" → muestra el valor que pusimos en model.addAttribute("titulo", ...) -->
+    <h1 th:text="${titulo}">Lista de Estudiantes</h1>
+
+    <!-- Botón para ir al formulario de nuevo estudiante -->
+    <a href="/estudiantes/nuevo" class="btn btn-nuevo">+ Nuevo Estudiante</a>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Email</th>
+                <th>Edad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!--
+                th:each → es como un for-each en Java
+                "estudiante : ${estudiantes}" → por cada estudiante en la lista que
+                mandamos desde el controlador, crea una fila
+
+                th:if="${#lists.isEmpty(estudiantes)}" → condición, si la lista está vacía
+            -->
+            <tr th:if="${#lists.isEmpty(estudiantes)}">
+                <td colspan="6" class="sin-datos">
+                    No hay estudiantes registrados todavía. ¡Agrega el primero!
+                </td>
+            </tr>
+
+            <tr th:each="estudiante : ${estudiantes}">
+                <!-- th:text accede a las propiedades del objeto Java -->
+                <td th:text="${estudiante.id}">1</td>
+                <td th:text="${estudiante.nombre}">Juan</td>
+                <td th:text="${estudiante.apellido}">Pérez</td>
+                <td th:text="${estudiante.email}">juan@email.com</td>
+                <td th:text="${estudiante.edad}">20</td>
+                <td>
+                    <div class="acciones">
+                        <!--
+                            th:href construye la URL dinámicamente
+                            @{/estudiantes/{id}(id=${estudiante.id})} → /estudiantes/1
+                        -->
+                        <a th:href="@{/estudiantes/{id}(id=${estudiante.id})}"
+                           class="btn btn-ver">Ver</a>
+
+                        <a th:href="@{/estudiantes/editar/{id}(id=${estudiante.id})}"
+                           class="btn btn-editar">Editar</a>
+
+                        <a th:href="@{/estudiantes/eliminar/{id}(id=${estudiante.id})}"
+                           class="btn btn-borrar"
+                           onclick="return confirm('¿Seguro que quieres eliminar este estudiante?')">
+                            Eliminar
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

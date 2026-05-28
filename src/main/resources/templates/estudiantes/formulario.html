@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!--
+    Formulario para CREAR y EDITAR estudiantes
+    Reutilizamos este mismo HTML para los dos casos:
+    - Si el estudiante tiene id → es edición → el formulario va a /actualizar/{id}
+    - Si no tiene id → es nuevo → el formulario va a /guardar
+    Thymeleaf con th:object y th:field hace el binding automático
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${titulo}">Formulario</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+        .contenedor {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+        h1 { color: #2c3e50; margin-bottom: 24px; }
+        .tarjeta {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .campo { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 6px;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2980b9;
+        }
+        .botones { display: flex; gap: 10px; margin-top: 10px; }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-guardar  { background: #27ae60; color: white; }
+        .btn-cancelar { background: #95a5a6; color: white; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <h1 th:text="${titulo}">Formulario</h1>
+
+    <div class="tarjeta">
+        <!--
+            th:object="${estudiante}" → vincula este formulario al objeto Estudiante
+            th:action → calcula la URL según si el estudiante tiene ID o no
+            Si tiene id: manda a /estudiantes/actualizar/{id}
+            Si no tiene id (es nuevo): manda a /estudiantes/guardar
+        -->
+        <form th:object="${estudiante}"
+              th:action="${estudiante.id != null}
+                          ? @{/estudiantes/actualizar/{id}(id=${estudiante.id})}
+                          : @{/estudiantes/guardar}"
+              method="post">
+
+            <!-- Campo: Nombre -->
+            <div class="campo">
+                <label for="nombre">Nombre</label>
+                <!--
+                    th:field="*{nombre}" hace dos cosas:
+                    1. Establece el atributo "name" del input (necesario para el formulario)
+                    2. Pre-llena el valor si estamos editando
+                    El "*{nombre}" es una expresión de selección sobre th:object
+                -->
+                <input type="text"
+                       id="nombre"
+                       th:field="*{nombre}"
+                       placeholder="Ej: María"
+                       required>
+            </div>
+
+            <!-- Campo: Apellido -->
+            <div class="campo">
+                <label for="apellido">Apellido</label>
+                <input type="text"
+                       id="apellido"
+                       th:field="*{apellido}"
+                       placeholder="Ej: González"
+                       required>
+            </div>
+
+            <!-- Campo: Email -->
+            <div class="campo">
+                <label for="email">Email</label>
+                <input type="email"
+                       id="email"
+                       th:field="*{email}"
+                       placeholder="Ej: maria@correo.com"
+                       required>
+            </div>
+
+            <!-- Campo: Edad -->
+            <div class="campo">
+                <label for="edad">Edad</label>
+                <input type="number"
+                       id="edad"
+                       th:field="*{edad}"
+                       min="1"
+                       max="120"
+                       placeholder="Ej: 21"
+                       required>
+            </div>
+
+            <!-- Botones -->
+            <div class="botones">
+                <button type="submit" class="btn btn-guardar">
+                    <!-- Cambia el texto del botón según si es nuevo o edición -->
+                    <span th:text="${estudiante.id != null} ? 'Actualizar' : 'Guardar'">Guardar</span>
+                </button>
+                <a href="/estudiantes" class="btn btn-cancelar">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

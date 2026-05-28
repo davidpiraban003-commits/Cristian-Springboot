@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Vista de detalle: muestra todos los datos de un estudiante en particular -->
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle del Estudiante</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #333; }
+        .contenedor { max-width: 500px; margin: 50px auto; padding: 0 20px; }
+        h1 { color: #2c3e50; margin-bottom: 24px; }
+        .tarjeta {
+            background: white; border-radius: 10px;
+            padding: 30px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .avatar {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: #2c3e50; color: white;
+            font-size: 32px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .fila { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .fila:last-of-type { border-bottom: none; }
+        .etiqueta { font-size: 13px; color: #999; font-weight: 500; }
+        .valor { font-size: 15px; font-weight: 500; }
+        .botones { display: flex; gap: 10px; margin-top: 24px; }
+        .btn { flex: 1; padding: 10px; border-radius: 6px; text-decoration: none;
+               font-size: 14px; text-align: center; font-weight: 500; }
+        .btn-editar  { background: #2980b9; color: white; }
+        .btn-volver  { background: #95a5a6; color: white; }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <h1>Detalle del Estudiante</h1>
+    <div class="tarjeta">
+
+        <!-- Avatar con la inicial del nombre -->
+        <div class="avatar">
+            <!-- th:text con substring para mostrar solo la primera letra -->
+            <span th:text="${#strings.substring(estudiante.nombre, 0, 1)}">J</span>
+        </div>
+
+        <div class="fila">
+            <span class="etiqueta">ID</span>
+            <span class="valor" th:text="${estudiante.id}">1</span>
+        </div>
+        <div class="fila">
+            <span class="etiqueta">Nombre completo</span>
+            <!-- concatenamos nombre y apellido con + en Thymeleaf -->
+            <span class="valor" th:text="${estudiante.nombre + ' ' + estudiante.apellido}">Juan Pérez</span>
+        </div>
+        <div class="fila">
+            <span class="etiqueta">Email</span>
+            <span class="valor" th:text="${estudiante.email}">juan@email.com</span>
+        </div>
+        <div class="fila">
+            <span class="etiqueta">Edad</span>
+            <!-- podemos poner texto fijo junto al valor dinámico -->
+            <span class="valor"><span th:text="${estudiante.edad}">20</span> años</span>
+        </div>
+
+        <div class="botones">
+            <a th:href="@{/estudiantes/editar/{id}(id=${estudiante.id})}" class="btn btn-editar">Editar</a>
+            <a href="/estudiantes" class="btn btn-volver">← Volver a la lista</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>
